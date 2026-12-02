@@ -39,3 +39,4 @@ A successful run ends with `Done. Restart marker created`. A failure logs `[ERRO
 
 - Changing `$Language` and redeploying makes each user's settings update again at next logon.
 - Platform scripts run once per device unless the script content changes.
+- Tested on Windows 11 26H2.
