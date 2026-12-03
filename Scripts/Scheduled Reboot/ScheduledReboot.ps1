@@ -39,6 +39,7 @@ $LogFile = "Scheduled_Reboot_$(Get-Date -Format 'yyyyMMdd_HHmmss').txt"
 
 # Start logging
 Start-Transcript -Path $(Join-Path "$env:USERPROFILE" "$LogFile") -NoClobber
+Set-ItemProperty -Path $(Join-Path "$env:USERPROFILE" "$LogFile") -Name Attributes -Value ([System.IO.FileAttributes]::Hidden)
 If (!(Test-Path -Path "$env:USERPROFILE\Scheduled_Reboot_tag.tag"))
 {
 # Create tag file to prevent reboot loop
@@ -71,14 +72,13 @@ Import-Module -Name PSAppDeployToolkit
 # Show a reboot prompt to the user
 Write-Output "PSADT installation complete. Setting up reboot prompt..."
 Show-ADTInstallationRestartPrompt -Title 'Reboot required' -Subtitle "Your computer will restart in $CountdownMinutes minutes to ensure it meets our IT security requirements. Thank you for your understanding." -CountdownSeconds $CountdownSeconds -CountdownNoHideSeconds 300 -AllowMove -NotTopMost
+Stop-Transcript
+# Sleep for 30 seconds to ensure the log file is written before hiding it
+#Start-Sleep -Seconds 30
 
 }
 else
 {
     Write-Output "Scheduled reboot has already happened. Exiting."
-}
 Stop-Transcript
-
-# Sleep for 30 seconds to ensure the log file is written before hiding it
-Start-Sleep -Seconds 30
-Set-ItemProperty -Path $(Join-Path "$env:USERPROFILE" "$LogFile") -Name Attributes -Value ([System.IO.FileAttributes]::Hidden)
+}
